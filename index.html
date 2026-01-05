@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Regalo Noruega</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap/dist/css/jsvectormap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/jsvectormap"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsvectormap/dist/maps/world.js"></script>
+
+  <style>
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont;
+      background:#0b1d3a;
+      color:#fff;
+      overflow:hidden;
+    }
+
+    #game{
+      padding:18px;
+      min-height:30vh;
+      box-sizing:border-box;
+      text-align:center;
+    }
+
+    .level{
+      display:none;
+      opacity:0;
+      transform:translateY(10px);
+      transition:.4s ease;
+    }
+
+    .level.active{
+      display:block;
+      opacity:1;
+      transform:none;
+    }
+
+    .main{
+      font-size:1.3rem;
+      line-height:1.45;
+    }
+
+    .big{
+      font-size:2.2rem;
+    }
+
+    .hint{
+      opacity:.85;
+      margin-top:8px;
+    }
+
+    .btn{
+      margin-top:16px;
+      padding:12px 22px;
+      border:1px solid #fff;
+      background:transparent;
+      color:#fff;
+      border-radius:12px;
+      font-size:1rem;
+    }
+
+    /* MAPA */
+    #map-container{
+      height:70vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:radial-gradient(circle at center, #102b5a, #061225);
+    }
+
+    #map{
+      width:90vw;
+      height:90vw;
+      max-width:420px;
+      max-height:420px;
+      border-radius:50%;
+      box-shadow:0 0 45px rgba(0,0,0,.6);
+    }
+
+    img{
+      width:100%;
+      border-radius:14px;
+      margin-top:14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="game">
+
+    <!-- NIVEL 1 -->
+    <section id="l1" class="level active">
+      <p class="main">
+        Id sacando el abrigo ❄️<br>
+        Tocad un país del mapa
+      </p>
+      <p id="hint" class="hint"></p>
+    </section>
+
+    <!-- NIVEL 2 -->
+    <section id="l2" class="level">
+      <p class="main">
+        No es un viaje cualquiera.<br>
+        Es de los que se recuerdan.
+      </p>
+      <p class="hint">Tocad el mapa para seguir</p>
+    </section>
+
+    <!-- NIVEL 3 -->
+    <section id="l3" class="level">
+      <p class="main">Un gnomo quiere cantar algo…</p>
+      <button class="btn" onclick="play()">▶ Escuchar (30s)</button>
+      <audio id="a">
+        <source src="norway.mp3" type="audio/mpeg">
+      </audio>
+      <p class="hint">Subid el volumen 🔊</p>
+    </section>
+
+    <!-- NIVEL 4 -->
+    <section id="l4" class="level">
+      <p class="big">Vi reiser til Norge 🇳🇴</p>
+      <p class="hint">Tocad el mapa</p>
+    </section>
+
+    <!-- NIVEL 5 -->
+    <section id="l5" class="level">
+      <p class="main">Y para salir de dudas…</p>
+      <p class="hint">Mirad bien la nevera 😉</p>
+      <img src="nevera.jpeg" alt="Foto de la nevera">
+    </section>
+
+  </div>
+
+  <!-- MAPA -->
+  <div id="map-container">
+    <div id="map"></div>
+  </div>
+
+<script>
+  let lvl = 1;
+  let i = 0;
+  let audioPlayed = false;
+
+  const hints = [
+    "Más al norte ❄️",
+    "Aquí ya estamos 😉",
+    "No es mediterráneo…",
+    "Empieza a hacer frío…"
+  ];
+
+  const map = new jsVectorMap({
+    selector: '#map',
+    map: 'world',
+    zoomButtons: false,
+    zoomOnScroll: false,
+    zoomAnimate: true,
+    zoom: 2.2,
+    center: [15, 60], // Europa / Noruega
+    regionStyle: {
+      initial: {
+        fill: '#1f3b6d',
+        stroke: '#0b1d3a',
+        strokeWidth: 0.5
+      },
+      hover: {
+        fill: '#ba0c2f'
+      }
+    },
+    onRegionClick() {
+      if (lvl === 1) {
+        document.getElementById('hint').textContent =
+          hints[i++ % hints.length];
+      }
+
+      if (lvl === 3 && !audioPlayed) return;
+
+      setTimeout(next, 600);
+    }
+  });
+
+  function next(){
+    document.getElementById('l'+lvl).classList.remove('active');
+    lvl++;
+
+    if(lvl === 5){
+      document.getElementById('map-container').style.display = 'none';
+    }
+
+    document.getElementById('l'+lvl).classList.add('active');
+  }
+
+  function play(){
+    const audio = document.getElementById('a');
+    audioPlayed = false;
+    audio.currentTime = 0;
+    audio.play();
+
+    setTimeout(() => {
+      audio.pause();
+      audio.currentTime = 0;
+      audioPlayed = true;
+      alert("Ahora elegid el país correcto 😉");
+    }, 30000);
+  }
+</script>
+
+</body>
+</html>
